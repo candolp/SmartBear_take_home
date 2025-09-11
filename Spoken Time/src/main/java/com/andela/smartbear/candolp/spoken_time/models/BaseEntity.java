@@ -5,13 +5,9 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
-@Entity
-@Inheritance(strategy = InheritanceType.JOINED)
+
 public class BaseEntity {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID", nullable = false)
-    private Integer id;
+
 
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "CREATED_AT")
@@ -21,13 +17,6 @@ public class BaseEntity {
     @Column(name = "UPDATED_AT")
     private Instant updatedAt;
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
 
     public Instant getCreatedAt() {
         return createdAt;

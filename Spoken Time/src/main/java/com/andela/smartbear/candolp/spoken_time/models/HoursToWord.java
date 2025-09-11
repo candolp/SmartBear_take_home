@@ -7,6 +7,11 @@ import jakarta.persistence.*;
 @Table(name = "HOURS_TO_WORDS")
 public class HoursToWord extends BaseEntity {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID", nullable = false)
+    private Integer id;
+
     @Column(name = "HOUR_VALUE", nullable = false)
     private Integer hourValue;
 
@@ -15,6 +20,15 @@ public class HoursToWord extends BaseEntity {
 
     @Column(name = "WORD_REPRESENTATION", nullable = false, length = 100)
     private String wordRepresentation;
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
 
     public Integer getHourValue() {
         return hourValue;

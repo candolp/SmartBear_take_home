@@ -1,4 +1,6 @@
-CREATE TABLE minutes_to_words
+DROP TABLE IF EXISTS MINUTES_TO_WORDS;
+
+CREATE TABLE MINUTES_TO_WORDS
 (
     id                  SERIAL PRIMARY KEY,
     minute_value        INTEGER      NOT NULL,
@@ -8,11 +10,11 @@ CREATE TABLE minutes_to_words
     updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_minutes_to_words_minute_lang ON minutes_to_words (minute_value, language_code);
+CREATE INDEX idx_MINUTES_TO_WORDS_minute_lang ON MINUTES_TO_WORDS (minute_value, language_code);
 
 
 -- Insert basic minute values
-INSERT INTO minutes_to_words (minute_value, language_code, word_representation)
+INSERT INTO MINUTES_TO_WORDS (minute_value, language_code, word_representation)
 VALUES (0, 'en', 'o''clock')
      , (1, 'en', 'one minute past')
      , (2, 'en', 'two minutes past')
@@ -76,7 +78,7 @@ VALUES (0, 'en', 'o''clock')
 
 
 -- French translations
-INSERT INTO minutes_to_words (minute_value, language_code, word_representation)
+INSERT INTO MINUTES_TO_WORDS (minute_value, language_code, word_representation)
 VALUES (0, 'fr', 'heures')
      , (1, 'fr', 'une minute')
      , (2, 'fr', 'deux minutes')
@@ -140,7 +142,7 @@ VALUES (0, 'fr', 'heures')
 
 
 -- Spanish translations
-INSERT INTO minutes_to_words (minute_value, language_code, word_representation)
+INSERT INTO MINUTES_TO_WORDS (minute_value, language_code, word_representation)
 VALUES (0, 'es', 'en punto')
      , (1, 'es', 'un minuto')
      , (2, 'es', 'dos minutos')
@@ -202,14 +204,14 @@ VALUES (0, 'es', 'en punto')
      , (58, 'es', 'menos dos')
      , (59, 'es', 'menos uno');
 
-INSERT INTO minutes_to_words (minute_value, language_code, word_representation)
+INSERT INTO MINUTES_TO_WORDS (minute_value, language_code, word_representation)
 VALUES (0, 'en', 'o''clock')
      , (0, 'fr', 'heures')
      , (0, 'es', 'en punto');
 
 
-
-CREATE TABLE hours_to_words
+Drop Table IF EXISTS HOURS_TO_WORDS;
+CREATE TABLE HOURS_TO_WORDS
 (
     id                  SERIAL PRIMARY KEY,
     hour_value          INTEGER      NOT NULL ,
@@ -220,9 +222,9 @@ CREATE TABLE hours_to_words
 );
 
 
-CREATE INDEX idx_hours_to_words_hour_lang ON hours_to_words (hour_value, language_code);
+CREATE INDEX idx_HOURS_TO_WORDS_hour_lang ON HOURS_TO_WORDS (hour_value, language_code);
 -- English hours
-INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+INSERT INTO HOURS_TO_WORDS (hour_value, language_code, word_representation)
 VALUES (1, 'en', 'one')
      , (2, 'en', 'two')
      , (3, 'en', 'three')
@@ -236,7 +238,7 @@ VALUES (1, 'en', 'one')
      , (11, 'en', 'eleven');
 
 -- French hours
-INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+INSERT INTO HOURS_TO_WORDS (hour_value, language_code, word_representation)
 VALUES (1, 'fr', 'une')
      , (2, 'fr', 'deux')
      , (3, 'fr', 'trois')
@@ -250,7 +252,7 @@ VALUES (1, 'fr', 'une')
      , (11, 'fr', 'onze');
 
 -- Spanish hours
-INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+INSERT INTO HOURS_TO_WORDS (hour_value, language_code, word_representation)
 VALUES (1, 'es', 'una')
      , (2, 'es', 'dos')
      , (3, 'es', 'tres')
@@ -263,7 +265,7 @@ VALUES (1, 'es', 'una')
      , (10, 'es', 'diez')
      , (11, 'es', 'once');
 -- Map 13-23 to 1-11 (12-hour format)
-INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+INSERT INTO HOURS_TO_WORDS (hour_value, language_code, word_representation)
 VALUES (13, 'en', 'one')
      , (14, 'en', 'two')
      , (15, 'en', 'three')
@@ -302,7 +304,7 @@ VALUES (13, 'en', 'one')
 
 
 -- Insert period-specific words for each language
-INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+INSERT INTO HOURS_TO_WORDS (hour_value, language_code, word_representation)
 VALUES
     -- English
     (1000, 'en', 'midnight'),
@@ -315,7 +317,7 @@ VALUES
     (1200, 'es', 'mediodía');
 
 -- Add hour 12 for all supported languages
-INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+INSERT INTO HOURS_TO_WORDS (hour_value, language_code, word_representation)
 VALUES (12, 'en', 'twelve')
      , (12, 'fr', 'douze')
      , (12, 'es', 'doce')
