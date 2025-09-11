@@ -1,14 +1,19 @@
 package com.andela.smartbear.candolp.spoken_time.services;
 
+import com.andela.smartbear.candolp.spoken_time.models.HoursToWord;
 import com.andela.smartbear.candolp.spoken_time.models.MinutesToWord;
 import com.andela.smartbear.candolp.spoken_time.models.SpokenTimeHourMinutes;
 import com.andela.smartbear.candolp.spoken_time.models.SpokenTimeResponse;
 import com.andela.smartbear.candolp.spoken_time.repositories.HoursToWordRepo;
 import com.andela.smartbear.candolp.spoken_time.repositories.MinutesToWordRepo;
+import com.andela.smartbear.candolp.spoken_time.utils.SpokenTimeInputStringConverter;
+import com.andela.smartbear.candolp.spoken_time.validations.AvailableLanguageValidation;
+import com.andela.smartbear.candolp.spoken_time.validations.TimeValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 class SpokenTimeRequestProcessorImpl implements SpokenTimeRequestProcessor{
@@ -19,70 +24,115 @@ class SpokenTimeRequestProcessorImpl implements SpokenTimeRequestProcessor{
     private MinutesToWordRepo minutesToWordRepo;
 
 
-    /**
-     * @param languageCode The two-letter language code (e.g., "en", "fr")
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> getAllMinutes(String languageCode) {
-        return null;
+    public SpokenTimeResponse<List<String>> getAllMinutes(String languageCode) {
+        if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
+            return new SpokenTimeResponse<>(List.of("Language not supported"));
+        }
+
+        List<MinutesToWord> minutesToWords  = minutesToWordRepo.findALlByLanguageCode(languageCode);
+        if (minutesToWords.isEmpty()){
+            return new SpokenTimeResponse<>(List.of("No translation found for any time"));
+        }
+        List<String> words = minutesToWords.stream().map(MinutesToWord::getWordRepresentation).toList();
+        return new SpokenTimeResponse<>(true, "found" + minutesToWords.size() + " translation for "+
+                languageCode,  words);
     }
 
-    /**
-     * @param minutesToWord The MinutesToWord entity containing minute translation data
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> getAllMinutesEnriched(MinutesToWord minutesToWord) {
-        return null;
+    public SpokenTimeResponse<List<MinutesToWord>> getAllMinutesEnriched(String languageCode) {
+        if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
+            return new SpokenTimeResponse<>(List.of("Language not supported"));
+        }
+        List<MinutesToWord> minutesToWords  = minutesToWordRepo.findALlByLanguageCode(languageCode);
+        if (minutesToWords.isEmpty()){
+            return new SpokenTimeResponse<>(List.of("No translation found for any time"));
+        }
+        return new SpokenTimeResponse<>(true, "found" + minutesToWords.size() + " translation for "+
+                languageCode,  minutesToWords);
     }
 
-    /**
-     * @param languageCode The two-letter language code (e.g., "en", "fr")
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> getAllHours(String languageCode) {
-        return null;
+    public SpokenTimeResponse<List<String>> getAllHours(String languageCode) {
+        if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
+            return new SpokenTimeResponse<>(List.of("Language not supported"));
+        }
+
+        List<HoursToWord> hoursToWords = hoursToWordRepo.findAllByLanguageCode(languageCode);
+        if (hoursToWords.isEmpty()){
+            return new SpokenTimeResponse<>(List.of("No translation found for any time"));
+        }
+        List<String> words = hoursToWords.stream().map(HoursToWord::getWordRepresentation).toList();
+
+        return new SpokenTimeResponse<>(true, "found " + hoursToWords.size() + " translations for " + languageCode,words);
     }
 
-    /**
-     * @param minutesToWord The MinutesToWord entity containing hour translation data
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> getAllHoursEnriched(MinutesToWord minutesToWord) {
-        return null;
+    public SpokenTimeResponse<List<HoursToWord>> getAllHoursEnriched(String languageCode) {
+        if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
+            return new SpokenTimeResponse<>(List.of("Language not supported"));
+        }
+        List<HoursToWord> hoursToWords = hoursToWordRepo.findAllByLanguageCode(languageCode);
+        if (hoursToWords.isEmpty()){
+            return new SpokenTimeResponse<>(List.of("No translation found for any time"));
+        }
+
+        return new SpokenTimeResponse<>(true, "found " + hoursToWords.size() + " translations for " + languageCode,hoursToWords);
     }
 
-    /**
-     * @param languageCode The two-letter language code (e.g., "en", "fr")
-     * @param time         The time string to translate time should be any of hour:minutes,hour-minutes, hour/minute
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> translateTime(String languageCode, String time) {
-        return null;
+    public SpokenTimeResponse<List<String>> translateTime(String languageCode, String time) {
+        try{
+            SpokenTimeHourMinutes _time = new SpokenTimeInputStringConverter().convert(time);
+            return translateTime(languageCode, _time);
+        }catch (IllegalArgumentException e){
+            return new SpokenTimeResponse<>(List.of(e.getMessage()));
+        }
     }
 
-    /**
-     * @param languageCode The two-letter language code (e.g., "en", "fr")
-     * @param hour         The hour value (0-23)
-     * @param minute       The minute value (0-59)
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> translateTime(String languageCode, int hour, int minute) {
-        return null;
+    public SpokenTimeResponse<List<String>> translateTime(String languageCode, int hour, int minute) {
+        return translateTime(languageCode, new SpokenTimeHourMinutes(hour, minute)) ;
     }
 
-    /**
-     * @param languageCode          The two-letter language code (e.g., "en", "fr")
-     * @param spokenTimeHourMinutes The SpokenTimeHourMinutes object containing hour and minute values
-     * @return
-     */
     @Override
-    public SpokenTimeResponse<SpokenTimeResponse<List<String>>> translateTime(String languageCode, SpokenTimeHourMinutes spokenTimeHourMinutes) {
-        return null;
+    public SpokenTimeResponse<List<String>> translateTime(String languageCode, SpokenTimeHourMinutes _time) {
+        if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
+            return new SpokenTimeResponse<>(List.of("Language not supported"));
+        }
+        TimeValidator timeValidator = new TimeValidator();
+        if (!timeValidator.isValidTime(_time)) {
+            return new SpokenTimeResponse<>(List.of("Invalid time"));
+        }
+
+        if (_time.getHour() == 0 && _time.getMinute() == 0) {
+            Optional<HoursToWord> optional = hoursToWordRepo.findByHourValueAndLanguageCode(1000, languageCode);
+            if (optional.isEmpty()){
+                return new SpokenTimeResponse<>(List.of("No translation found for 0:00"));
+            }
+            return new SpokenTimeResponse<>(true, optional.get().getWordRepresentation());
+        }
+        else if (_time.getHour() == 12 && _time.getMinute() == 0) {
+            Optional<HoursToWord> optional = hoursToWordRepo.findByHourValueAndLanguageCode(1200, languageCode);
+            if (optional.isEmpty()){
+                return new SpokenTimeResponse<>(List.of("No translation found for 12:00"));
+            }
+            return new SpokenTimeResponse<>(true, optional.get().getWordRepresentation());
+        }
+        else {
+            Optional<HoursToWord> optionalHoursToWord = hoursToWordRepo.findByHourValueAndLanguageCode(_time.getHour(), languageCode);
+
+            if (optionalHoursToWord.isEmpty()){
+                return new SpokenTimeResponse<>(List.of("No translation found for " + _time.getHour() + ":" + _time.getMinute()));
+            }
+
+            Optional<MinutesToWord> optionalMinutesToWord = minutesToWordRepo.findByMinuteValueAndLanguageCode(_time.getMinute(), languageCode);
+            if (optionalMinutesToWord.isEmpty()){
+                return new SpokenTimeResponse<>(List.of("No "+languageCode +"translation found for " + _time.getHour() + ":" + _time.getMinute()));
+            }
+
+            return new SpokenTimeResponse<>(true, optionalMinutesToWord.get().getWordRepresentation() + " "
+                    + optionalHoursToWord.get().getWordRepresentation());
+        }
     }
 }

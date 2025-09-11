@@ -15,4 +15,27 @@ public class MinutesToWord extends BaseEntity {
     @Column(name = "WORD_REPRESENTATION", nullable = false, length = 100)
     private String wordRepresentation;
 
+    public Integer getMinuteValue() {
+        return minuteValue;
+    }
+
+    public void setMinuteValue(Integer minuteValue) {
+        this.minuteValue = minuteValue;
+    }
+
+    public String getLanguageCode() {
+        return languageCode;
+    }
+
+    public void setLanguageCode(String languageCode) {
+        this.languageCode = languageCode;
+    }
+
+    public String getWordRepresentation() {
+        return wordRepresentation;
+    }
+
+    public void setWordRepresentation(String wordRepresentation) {
+        this.wordRepresentation = wordRepresentation;
+    }
 }

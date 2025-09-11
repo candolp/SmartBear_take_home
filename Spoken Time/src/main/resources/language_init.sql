@@ -305,11 +305,21 @@ VALUES (13, 'en', 'one')
 INSERT INTO hours_to_words (hour_value, language_code, word_representation)
 VALUES
     -- English
-    (0, 'en', 'midnight'),
-    (12, 'en', 'noon'),
+    (1000, 'en', 'midnight'),
+    (1200, 'en', 'noon'),
     -- French
-    (0, 'fr', 'minuit'),
-    (12, 'fr', 'midi'),
+    (1000, 'fr', 'minuit'),
+    (1200, 'fr', 'midi'),
     -- Spanish
-    (0, 'es', 'medianoche'),
-    (12, 'es', 'mediodía');
+    (1000, 'es', 'medianoche'),
+    (1200, 'es', 'mediodía');
+
+-- Add hour 12 for all supported languages
+INSERT INTO hours_to_words (hour_value, language_code, word_representation)
+VALUES (12, 'en', 'twelve')
+     , (12, 'fr', 'douze')
+     , (12, 'es', 'doce')
+     -- Map 24 (midnight) to 12 for 12-hour format
+     , (0, 'en', 'twelve')
+     , (0, 'fr', 'douze')
+     , (0, 'es', 'doce');

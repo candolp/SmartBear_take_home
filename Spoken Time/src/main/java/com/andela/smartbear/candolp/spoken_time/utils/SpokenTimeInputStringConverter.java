@@ -37,4 +37,5 @@ public class SpokenTimeInputStringConverter {
             throw new IllegalArgumentException("Minute must be between 0 and 59");
         }
     }
+
 }

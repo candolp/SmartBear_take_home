@@ -1,5 +1,7 @@
 package com.andela.smartbear.candolp.spoken_time.validations;
 
+import com.andela.smartbear.candolp.spoken_time.models.SpokenTimeHourMinutes;
+
 /**
  * Validates time components (hours and minutes) to ensure they fall within acceptable ranges.
  * Hours must be between 0-23 and minutes must be between 0-59.
@@ -40,6 +42,17 @@ public class TimeValidator {
      */
     public boolean isValidTime(int hour, int minute) {
         return isValidHour(hour) && isValidMinute(minute);
+    }
+
+
+    /**
+     * Validates both hour and minute components of time using SpokenTimeHourMinutes object.
+     *
+     * @param spokenTimeHourMinutes The SpokenTimeHourMinutes object containing hour and minute values to validate
+     * @return true if both hour and minute are valid, false otherwise
+     */
+    public boolean isValidTime(SpokenTimeHourMinutes spokenTimeHourMinutes) {
+        return isValidHour(spokenTimeHourMinutes.getHour()) && isValidMinute(spokenTimeHourMinutes.getMinute());
     }
 
 }
