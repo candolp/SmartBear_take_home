@@ -1,4 +1,4 @@
-package com.andela.smartbear.candolp.spokentime;
+package com.andela.smartbear.candolp.spoken_time;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class SpokenTimeApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(SpokenTimeApplication.class, args);
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(SpokenTimeApplication.class, args);
+	}
 
 }
