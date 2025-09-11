@@ -1,4 +1,4 @@
-package com.andela.smartbear.candolp.spoken_time.controller;
+package com.andela.smartbear.candolp.spoken_time.controllers;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
