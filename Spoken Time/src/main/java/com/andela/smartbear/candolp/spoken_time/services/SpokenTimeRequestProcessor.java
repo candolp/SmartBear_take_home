@@ -46,7 +46,7 @@ public interface SpokenTimeRequestProcessor {
      * Translates a time string into spoken representation for a specified language.
      *
      * @param languageCode The two-letter language code (e.g., "en", "fr")
-     * @param time         The time string to translate
+     * @param time         The time string to translate time should be any of hour:minutes,hour-minutes, hour/minute
      * @return A SpokenTimeResponse containing a list of translated time representations
      */
     SpokenTimeResponse<List<String>> TranslateTime(String languageCode, String time);
