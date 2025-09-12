@@ -206,12 +206,12 @@ class TranslateTimeEndpointsIntegrationTest {
         String lang = "fr";
         int hour = 99;
         int minute = 99;
-        String errorMessage = "Invalid time";
+        String errorMessage = "FAiled tp process request. Please try again later. ";
         mockMvc.perform(get("/api/time/translate/{languageCode}/{hour}/{minute}", lang, hour, minute))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.data").isEmpty())
-                .andExpect(jsonPath("$.errors[0]").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
     }
 
     @Test

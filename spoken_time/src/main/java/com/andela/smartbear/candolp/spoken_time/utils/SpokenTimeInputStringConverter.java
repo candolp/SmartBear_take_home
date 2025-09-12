@@ -2,6 +2,10 @@ package com.andela.smartbear.candolp.spoken_time.utils;
 
 import com.andela.smartbear.candolp.spoken_time.models.SpokenTimeHourMinutes;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
 public class SpokenTimeInputStringConverter {
 
 
@@ -10,32 +14,14 @@ public class SpokenTimeInputStringConverter {
             throw new IllegalArgumentException("Time string cannot be null or empty");
         }
 
-        String[] parts = splitTimeString(timeString.trim());
-        if (parts.length != 2) {
+        try {
+            String normalizedTime = timeString.trim().replace("-", ":").replace("/", ":");
+            LocalTime time = LocalTime.parse(normalizedTime, DateTimeFormatter.ofPattern("H:m"));
+            return new SpokenTimeHourMinutes(time.getHour(), time.getMinute());
+        } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("Invalid time format. Expected formats: hour:minutes, hour-minutes, hour/minutes");
         }
-
-        try {
-            int hour = Integer.parseInt(parts[0]);
-            int minute = Integer.parseInt(parts[1]);
-            validateTime(hour, minute);
-            return new SpokenTimeHourMinutes(hour, minute);
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Hour and minute must be valid numbers");
-        }
     }
 
-    private String[] splitTimeString(String timeString) {
-        return timeString.split("[:/-]");
-    }
-
-    private void validateTime(int hour, int minute) {
-        if (hour < 0 || hour > 23) {
-            throw new IllegalArgumentException("Hour must be between 0 and 23");
-        }
-        if (minute < 0 || minute > 59) {
-            throw new IllegalArgumentException("Minute must be between 0 and 59");
-        }
-    }
 
 }

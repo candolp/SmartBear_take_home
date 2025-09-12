@@ -8,10 +8,11 @@ import com.andela.smartbear.candolp.spoken_time.repositories.HoursToWordRepo;
 import com.andela.smartbear.candolp.spoken_time.repositories.MinutesToWordRepo;
 import com.andela.smartbear.candolp.spoken_time.utils.SpokenTimeInputStringConverter;
 import com.andela.smartbear.candolp.spoken_time.validations.AvailableLanguageValidation;
-import com.andela.smartbear.candolp.spoken_time.validations.TimeValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -97,42 +98,46 @@ class SpokenTimeRequestProcessorImpl implements SpokenTimeRequestProcessor{
 
     @Override
     public SpokenTimeResponse<List<String>> translateTime(String languageCode, SpokenTimeHourMinutes _time) {
-        if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
-            return new SpokenTimeResponse<>(List.of("Language not supported"));
-        }
-        TimeValidator timeValidator = new TimeValidator();
-        if (!timeValidator.isValidTime(_time)) {
-            return new SpokenTimeResponse<>(List.of("Invalid time"));
-        }
-
-        if (_time.getHour() == 0 && _time.getMinute() == 0) {
-            Optional<HoursToWord> optional = hoursToWordRepo.findByHourValueAndLanguageCode(1000, languageCode);
-            if (optional.isEmpty()){
-                return new SpokenTimeResponse<>(List.of("No translation found for 0:00"));
-            }
-            return new SpokenTimeResponse<>(true, optional.get().getWordRepresentation());
-        }
-        else if (_time.getHour() == 12 && _time.getMinute() == 0) {
-            Optional<HoursToWord> optional = hoursToWordRepo.findByHourValueAndLanguageCode(1200, languageCode);
-            if (optional.isEmpty()){
-                return new SpokenTimeResponse<>(List.of("No translation found for 12:00"));
-            }
-            return new SpokenTimeResponse<>(true, optional.get().getWordRepresentation());
-        }
-        else {
-            Optional<HoursToWord> optionalHoursToWord = hoursToWordRepo.findByHourValueAndLanguageCode(_time.getHour(), languageCode);
-
-            if (optionalHoursToWord.isEmpty()){
-                return new SpokenTimeResponse<>(List.of("No translation found for " + _time.getHour() + ":" + _time.getMinute()));
+        try {
+            if (!AvailableLanguageValidation.isLanguageSupported(languageCode)) {
+                return new SpokenTimeResponse<>(List.of("Language not supported"));
             }
 
-            Optional<MinutesToWord> optionalMinutesToWord = minutesToWordRepo.findByMinuteValueAndLanguageCode(_time.getMinute(), languageCode);
-            if (optionalMinutesToWord.isEmpty()){
-                return new SpokenTimeResponse<>(List.of("No "+languageCode +"translation found for " + _time.getHour() + ":" + _time.getMinute()));
-            }
+            LocalTime time = LocalTime.parse(_time.toString(), DateTimeFormatter.ofPattern("H:m"));
 
-            return new SpokenTimeResponse<>(true, optionalMinutesToWord.get().getWordRepresentation() + " "
-                    + optionalHoursToWord.get().getWordRepresentation());
+            if (_time.getHour() == 0 && _time.getMinute() == 0) {
+                Optional<HoursToWord> optional = hoursToWordRepo.findByHourValueAndLanguageCode(1000, languageCode);
+                if (optional.isEmpty()) {
+                    return new SpokenTimeResponse<>(List.of("No translation found for 0:00"));
+                }
+                return new SpokenTimeResponse<>(true, optional.get().getWordRepresentation());
+            } else if (_time.getHour() == 12 && _time.getMinute() == 0) {
+                Optional<HoursToWord> optional = hoursToWordRepo.findByHourValueAndLanguageCode(1200, languageCode);
+                if (optional.isEmpty()) {
+                    return new SpokenTimeResponse<>(List.of("No translation found for 12:00"));
+                }
+                return new SpokenTimeResponse<>(true, optional.get().getWordRepresentation());
+            } else {
+                Optional<HoursToWord> optionalHoursToWord = hoursToWordRepo.findByHourValueAndLanguageCode(_time.getHour(), languageCode);
+
+                if (optionalHoursToWord.isEmpty()) {
+                    return new SpokenTimeResponse<>(List.of("No translation found for " + _time.getHour() + ":" + _time.getMinute()));
+                }
+
+                Optional<MinutesToWord> optionalMinutesToWord = minutesToWordRepo.findByMinuteValueAndLanguageCode(_time.getMinute(), languageCode);
+                if (optionalMinutesToWord.isEmpty()) {
+                    return new SpokenTimeResponse<>(List.of("No " + languageCode + "translation found for " + _time.getHour() + ":" + _time.getMinute()));
+                }
+
+                return new SpokenTimeResponse<>(true, optionalMinutesToWord.get().getWordRepresentation() + " "
+                        + optionalHoursToWord.get().getWordRepresentation());
+            }
+        }catch (Exception e){
+            SpokenTimeResponse<List<String>> response = new SpokenTimeResponse<>();
+            response.setSuccess(false);
+            response.setMessage("FAiled tp process request. Please try again later. ");
+            response.setErrors(List.of(e.getMessage()));
+            return response;
         }
     }
 }
