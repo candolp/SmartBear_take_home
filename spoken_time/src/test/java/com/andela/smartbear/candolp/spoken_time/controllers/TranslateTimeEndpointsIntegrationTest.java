@@ -220,11 +220,11 @@ class TranslateTimeEndpointsIntegrationTest {
         String lang = "ru";
         int hour = 12;
         int minute = 30;
-        String errorMessage = "Language not supported";
+        String errorMessage = "Unsupported language: ru";
         mockMvc.perform(get("/api/time/translate/{languageCode}/{hour}/{minute}", lang, hour, minute))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.data").isEmpty())
-                .andExpect(jsonPath("$.errors[0]").value(errorMessage));
+                .andExpect(jsonPath("$.message").value(errorMessage));
     }
 }
